@@ -1,50 +1,38 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Button = System.Windows.Controls.Button;
 using Image = System.Windows.Controls.Image;
-using Orientation = System.Windows.Controls.Orientation;
 
 namespace ControlBeeWPF.Components;
 
 public class ToggleImageButton : Button, INotifyPropertyChanged
 {
-    private readonly StackPanel _offContent;
-    private readonly StackPanel _onContent;
-    private readonly TextBlock _offTextBlock;
-    private readonly TextBlock _onTextBlock;
+    private readonly DockPanel _offContent;
+    private readonly DockPanel _onContent;
+    private readonly WrapPanel _offWords = CreateWordPanel();
+    private readonly WrapPanel _onWords = CreateWordPanel();
+    private string _text = "";
     private bool _isChecked;
 
     public string Text
     {
-        get => _offTextBlock.Text;
+        get => _text;
         set
         {
-            _offTextBlock.Text = value;
-            _onTextBlock.Text = value;
+            _text = value;
+            FillWords(_offWords, value);
+            FillWords(_onWords, value);
+            AutomationProperties.SetName(this, value);
         }
     }
 
     public ToggleImageButton(BitmapImage offImage, BitmapImage onImage, string text)
     {
-        _offTextBlock = new TextBlock
-        {
-            Text = text,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(5, 0, 0, 0),
-        };
-        _onTextBlock = new TextBlock
-        {
-            Text = text,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(5, 0, 0, 0),
-        };
-
-        _offContent = new StackPanel { Orientation = Orientation.Horizontal };
+        _offContent = new DockPanel();
         _offContent.Children.Add(
             new Image
             {
@@ -53,9 +41,9 @@ public class ToggleImageButton : Button, INotifyPropertyChanged
                 Height = 16,
             }
         );
-        _offContent.Children.Add(_offTextBlock);
+        _offContent.Children.Add(_offWords);
 
-        _onContent = new StackPanel { Orientation = Orientation.Horizontal };
+        _onContent = new DockPanel();
         _onContent.Children.Add(
             new Image
             {
@@ -64,9 +52,21 @@ public class ToggleImageButton : Button, INotifyPropertyChanged
                 Height = 16,
             }
         );
-        _onContent.Children.Add(_onTextBlock);
+        _onContent.Children.Add(_onWords);
 
+        Text = text;
         Content = _offContent;
+    }
+
+    private static WrapPanel CreateWordPanel() =>
+        new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5, 0, 0, 0) };
+
+    // WPF breaks Hangul between any two syllables; one TextBlock per word breaks only at spaces.
+    private static void FillWords(WrapPanel panel, string text)
+    {
+        panel.Children.Clear();
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            panel.Children.Add(new TextBlock { Text = word, Margin = new Thickness(0, 0, 4, 0) });
     }
 
     public bool IsChecked
