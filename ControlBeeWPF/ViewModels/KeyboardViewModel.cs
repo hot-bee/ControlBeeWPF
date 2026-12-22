@@ -34,11 +34,14 @@ public partial class KeyboardViewModel : ObservableObject
     private LayoutMode _mode = LayoutMode.Abc;
 
     private bool _hasUserInteracted;
+    private readonly bool _isPasswordMode;
+    public string DisplayInput => _isPasswordMode ? new string('*', Input.Length) : Input;
 
     public ObservableCollection<ObservableCollection<KeyItem>> Rows { get; } = new();
 
-    public KeyboardViewModel(string initialValue = "")
+    public KeyboardViewModel(string initialValue = "", bool isPasswordMode = false)
     {
+        _isPasswordMode = isPasswordMode;
         Input = initialValue ?? "";
         _hasUserInteracted = !string.IsNullOrEmpty(Input);
 
@@ -136,6 +139,7 @@ public partial class KeyboardViewModel : ObservableObject
     partial void OnInputChanged(string value)
     {
         BackspaceCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(DisplayInput));
     }
 
     private void Rebuild()

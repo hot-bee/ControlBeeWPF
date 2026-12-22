@@ -168,7 +168,7 @@
                 Foreground="#1D1D1F"
                 IsReadOnly="True"
                 IsTabStop="False"
-                Text="{Binding Input}" />
+                Text="{Binding DisplayInput, Mode=OneWay}" />
         </Border>
 
         <ItemsControl Grid.Row="1" ItemsSource="{Binding Rows}">
